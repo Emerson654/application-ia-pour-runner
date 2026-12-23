@@ -1,4 +1,4 @@
-import type { Course, Profil, Zone } from './types';
+import type { Course, Intensite, Profil, Souvenir, Zone } from './types';
 /** Allure tenable une heure (« seuil »), en s/km, d'après un effort de `km` en `sec` (loi de Riegel). */
 export const seuilDepuis = (km: number, sec: number) => 3600 / (km * (3600 / sec) ** (1 / 1.06));
 const DEFAUT = { moins20: 370, '20a40': 335, plus40: 305 } as const;
@@ -9,10 +9,12 @@ export function estimerSeuil(p: Pick<Profil, 'seuil' | 'volume'>, courses: Cours
   if (e.length >= 3) return { seuil: Math.round(e[0] * .98), origine: 'courses' };
   return { seuil: DEFAUT[p.volume], origine: 'estime' };
 }
-export type Allures = Record<'recup' | 'facile' | 'longue' | 'active' | 'seuil' | 'vite', [number, number]>;
-export const calculerAllures = (s: number): Allures => {
+export type Allures = Record<Intensite, [number, number]>;
+/** Ce que la personne a demandé (« 6:00, c'est trop lent ») passe avant le calcul. */
+export const alluresVoulues = (l: Souvenir[]): Partial<Allures> => Object.assign({}, ...l.map(x => x.allures ?? {}));
+export const calculerAllures = (s: number, voulues: Partial<Allures> = {}): Allures => {
   const r = (a: number, b: number): [number, number] => [Math.round(s * a / 5) * 5, Math.round(s * b / 5) * 5];
-  return { recup: r(1.32, 1.45), facile: r(1.2, 1.28), longue: r(1.2, 1.26), active: r(1.1, 1.15), seuil: r(.985, 1.02), vite: r(.87, .91) };
+  return { recup: r(1.32, 1.45), facile: r(1.2, 1.28), longue: r(1.2, 1.26), active: r(1.1, 1.15), seuil: r(.985, 1.02), vite: r(.87, .91), ...voulues };
 };
 export const moyenne = (a: [number, number]) => (a[0] + a[1]) / 2;
 /** Temps d'une course à venir (s) d'après le seuil. */

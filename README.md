@@ -58,26 +58,29 @@ Si l'identifiant `fr.foulee.coachrun` est déjà pris, change `bundleIdentifier`
 
 ## Premier lancement
 
-1. **Apple Santé** : touche « Relier », puis accepte tout.
-2. **Strava** : touche « Connecter » et suis les trois étapes. Toutes les activités du compte s'affichent dans l'app. On retrouve cette page dans Réglages, partie Sources.
-3. **Historique pour le coach** : touche « Ajouter », l'app ouvre la page où demander l'archive du compte. Ne touche pas à la suppression du compte, sur la même page. Quand l'e-mail arrive, importe le ZIP au même endroit.
-4. **Questionnaire**, puis Réglages, « Clés et connexions » : colle la clé Gemini.
-5. Dans l'app Strava, active « Envoyer vers Santé » pour les prochaines courses.
+1. **Questionnaire** : objectif, jours, sensation, salle, corps.
+2. **Apple Santé** : touche « Relier », puis accepte tout.
+3. **Strava** : touche « Connecter » et suis les trois étapes. Toutes les activités du compte s'affichent dans l'app. On retrouve cette page dans Réglages, partie Sources.
+4. **Historique pour le coach** : touche « Ajouter », l'app ouvre la page où demander l'archive du compte. Ne touche pas à la suppression du compte, sur la même page. Quand l'e-mail arrive, importe le ZIP au même endroit : le coach réécrit alors la semaine tout seul.
+5. **Clé Gemini** : l'IA écrit la première semaine. Sans clé, l'app ne montre aucun planning.
+6. Dans l'app Strava, active « Envoyer vers Santé » pour les prochaines courses.
 
 ## Comment ça marche
 
 | Sujet | Où | Ce que ça fait |
 | --- | --- | --- |
-| Moteur d'entraînement | `src/logique/moteur.ts` | Construit les semaines et applique les garde-fous, même sur les idées de l'IA |
-| Coach | `src/services/coach.ts` | Conversation, outils, mémoire, bilan du dimanche, lecture des captures |
+| Coach | `src/services/coach.ts` | L'IA écrit chaque planning, répond, retient, fait le bilan du dimanche et lit les captures |
+| Séances | `src/logique/moteur.ts` | Met en forme ce que l'IA écrit et liste les points qu'elle doit relire |
 | Apple Santé | `src/services/sante.ios.ts` | Courses, cœur, sommeil, poids, VO₂ max |
 | Archive Strava | `src/logique/archive.ts`, `src/logique/traces.ts` | Lit toutes les stats du compte : résumé, puis chaque fichier FIT, GPX ou TCX (temps au kilomètre, zones, meilleurs temps). Le tracé GPS n'est pas gardé |
 | Connexion Strava | `src/services/strava.ts`, `src/app/strava.tsx` | Toutes les activités du compte, en affichage seulement, voir ci-dessous |
 | Montre | `src/logique/montre.ts` | Fichier `.workout` pour l'Apple Watch |
 
-**Dimanche.** Rappel à 18 h. Le bilan se prépare à l'ouverture de l'app, ou avant si iOS laisse tourner la tâche de fond. Sans validation, le planning proposé s'applique lundi. Sans réseau, le moteur local fait la semaine.
+**Qui décide.** L'IA écrit tout le planning, d'après le questionnaire, l'historique complet et ce que la personne a dit. L'app n'invente et ne corrige aucune séance. S'il y a un doute (séance dure malgré une gêne, forte hausse, jour non disponible), elle demande une seule relecture à l'IA, qui garde le dernier mot.
 
-**Garde-fous.** Au plus deux séances dures par semaine et jamais deux jours de suite, au moins un jour de repos, hausse de volume limitée à 15 %, aucune séance dure tant qu'une gêne est signalée.
+**Ce que dit la personne** vaut pour la suite. « 6:00, c'est trop lent » devient une allure retenue, appliquée aux séances prévues et aux suivantes. Tout se voit et s'annule dans « Ce que le coach retient ». Ses messages des quatre derniers mois accompagnent aussi chaque nouveau planning.
+
+**Dimanche.** Rappel à 18 h. Le bilan se prépare à l'ouverture de l'app, ou avant si iOS laisse tourner la tâche de fond. Sans validation, la semaine proposée s'applique lundi. Sans réseau, l'app le dit et propose de réessayer.
 
 **Strava et l'IA.** Le [règlement de l'API Strava](https://www.strava.com/legal/api_policy) (articles 3.5 et 5.3) interdit de fournir ses données à une IA, directement ou par une base intermédiaire, même pour un usage personnel. La clé sert donc à afficher les activités. Le coach lit les stats Strava par l'archive du compte, par Apple Santé et par les captures d'écran. La voie officielle pour les abonnés (Strava MCP) refuse l'inscription de cette app : au 23 décembre 2026, Strava n'accepte que Claude et Gemini. Un test vérifie cette séparation.
 

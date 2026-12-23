@@ -23,11 +23,11 @@ export async function testerCle(cle: string): Promise<string> {
   const m = PREFERES.find(p => noms.includes(p)) ?? noms.filter(n => /^gemini-[\d.]+-flash$/.test(n)).sort().pop() ?? noms.find(n => /flash/.test(n) && !/image|tts|audio|live|embed/.test(n));
   if (!m) throw erreur('modele'); await requete(`models/${m}:generateContent`, cle, { contents: [{ role: 'user', parts: [{ text: 'Réponds seulement : ok' }] }] }, 30000); return m;
 }
-export async function generer(o: { systeme: string; contenus: Contenu[]; outils?: unknown[]; schema?: unknown }): Promise<Contenu> {
+export async function generer(o: { systeme: string; contenus: Contenu[]; outils?: unknown[]; schema?: unknown; delai?: number }): Promise<Contenu> {
   const cle = await secret('gemini'), modele = lire().modele; if (!cle || !modele) throw erreur('cle');
   const corps = { systemInstruction: { parts: [{ text: o.systeme }] }, contents: o.contenus, ...(o.outils ? { tools: [{ functionDeclarations: o.outils }] } : {}), ...(o.schema ? { generationConfig: { responseMimeType: 'application/json', responseJsonSchema: o.schema } } : {}) };
-  let j: Record<string, any>; try { j = await requete(`models/${modele}:generateContent`, cle, corps); }
-  catch (e) { if (e instanceof ErreurIA && e.code === 'autre') { await new Promise(f => setTimeout(f, 1500)); j = await requete(`models/${modele}:generateContent`, cle, corps); } else if (e instanceof ErreurIA && e.code === 'modele') { const m = await testerCle(cle); maj({ modele: m }); j = await requete(`models/${m}:generateContent`, cle, corps); } else throw e; }
+  let j: Record<string, any>; try { j = await requete(`models/${modele}:generateContent`, cle, corps, o.delai); }
+  catch (e) { if (e instanceof ErreurIA && e.code === 'autre') { await new Promise(f => setTimeout(f, 1500)); j = await requete(`models/${modele}:generateContent`, cle, corps, o.delai); } else if (e instanceof ErreurIA && e.code === 'modele') { const m = await testerCle(cle); maj({ modele: m }); j = await requete(`models/${m}:generateContent`, cle, corps, o.delai); } else throw e; }
   const c = j.candidates?.[0]?.content as Contenu | undefined; if (!c?.parts?.length) throw erreur(j.promptFeedback?.blockReason || j.candidates?.[0]?.finishReason === 'SAFETY' ? 'refus' : 'autre');
   return { role: 'model', parts: c.parts };
 }
