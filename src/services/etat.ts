@@ -4,17 +4,17 @@ import { reference } from '@/logique/charge';
 import { cle, ecart, lundi, plus } from '@/logique/dates';
 import { avecRegles, creerSeance, genererSemaine, verifierSemaine, type Contexte } from '@/logique/moteur';
 import { associer, genesActives } from '@/logique/suivi';
-import type { Bilan, Course, Message, Profil, Ressenti, Sante, Seance, Sensation, Souvenir } from '@/logique/types';
+import type { Autre, Bilan, Course, Message, Profil, Ressenti, Sante, Seance, Sensation, Souvenir } from '@/logique/types';
 import * as kv from './kv';
 
 export interface Etat {
   pret: boolean; profil: Profil | null; depuis: string; seances: Seance[]; courses: Course[]; ressentis: Ressenti[]; sante: Sante;
   souvenirs: Souvenir[]; messages: Message[]; bilans: Bilan[]; portrait: { texte: string; le: string; courses: number } | null;
-  santeActive: boolean; santeLe: string | null; aNoter: string[]; archiveLe: string | null; modele: string | null; rappels: { seance: boolean; ressenti: boolean; bilan: boolean };
+  santeActive: boolean; santeLe: string | null; aNoter: string[]; archiveLe: string | null; autres: Autre[]; modele: string | null; rappels: { seance: boolean; ressenti: boolean; bilan: boolean };
 }
 export const PROFIL: Profil = { objectif: 'rythme', distance: '10 km', jours: [1, 3, 6], minutesMax: 50, jourLong: 6, sensation: 'regulier', partCourse: 80, equip: {}, lieu: 'Sans matériel', volume: '20a40', blessures: [] };
 const VIDE: Sante = { repos: [], vfc: [], sommeil: [], poids: [], vo2: [], graisse: [] };
-const INIT: Etat = { pret: false, profil: null, depuis: '', seances: [], courses: [], ressentis: [], sante: VIDE, souvenirs: [], messages: [], bilans: [], portrait: null, santeActive: false, santeLe: null, aNoter: [], archiveLe: null, modele: null, rappels: { seance: true, ressenti: true, bilan: true } };
+const INIT: Etat = { pret: false, profil: null, depuis: '', seances: [], courses: [], ressentis: [], sante: VIDE, souvenirs: [], messages: [], bilans: [], portrait: null, santeActive: false, santeLe: null, aNoter: [], archiveLe: null, autres: [], modele: null, rappels: { seance: true, ressenti: true, bilan: true } };
 let etat: Etat = INIT; const abonnes = new Set<() => void>();
 const CLES = Object.keys(INIT).filter(k => k !== 'pret') as (keyof Etat)[];
 export const aujourdhui = () => cle(new Date());
@@ -64,6 +64,11 @@ export function rejouerMemoire() {
 const genererRenfo = (s: Seance, c: Contexte) => creerSeance(s.date, 'renfo', s.min, c);
 export function ajouterSouvenir(s: Souvenir) { maj(e => ({ souvenirs: [...e.souvenirs.filter(x => x.id !== s.id), s] })); if (s.type === 'regle' || s.type === 'muscle') rejouerMemoire(); }
 export function oublier(id: string) { const s = etat.souvenirs.find(x => x.id === id); maj(e => ({ souvenirs: e.souvenirs.filter(x => x.id !== id) })); if (s?.type === 'regle' || s?.type === 'muscle') rejouerMemoire(); return s; }
+/** Ajoute une course lue sur une capture, ou complète celle du même jour si c'est la même. */
+export function ajouterCourse(c: Course) {
+  maj(e => { const d = cle(new Date(c.debut)), i = e.courses.findIndex(x => cle(new Date(x.debut)) === d && Math.abs(x.km - c.km) < .1 * c.km + .1); return { courses: i >= 0 ? e.courses.map((x, k) => k === i ? { ...c, ...Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined)) } as Course : x) : [...e.courses, c].sort((a, b) => a.debut < b.debut ? 1 : -1) }; });
+  rapprocher();
+}
 /** Relie les courses reçues au planning et prépare la question du ressenti. */
 export function rapprocher() {
   if (!etat.depuis) return; const r = associer(etat.seances, etat.courses, etat.depuis); if (!r.nouvelles.length) return;

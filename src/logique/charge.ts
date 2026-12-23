@@ -28,5 +28,5 @@ export function reference(courses: Course[], auj: string) {
   return { volume: s.length >= 2 ? Math.round(s.reduce((t, x) => t + x.km, 0) / s.length * 10) / 10 : 0, longue: Math.max(0, ...courses.filter(c => cle(new Date(c.debut)) >= d).map(c => c.km)) };
 }
 export const zonesCumul = (courses: Course[], depuis: string) => courses.filter(c => c.zones && cle(new Date(c.debut)) >= depuis).reduce((z, c) => z.map((v, i) => v + c.zones![i]), [0, 0, 0, 0, 0]).map(Math.round);
-/** Meilleurs temps connus, sur des courses de la bonne distance (jusqu'à 5 % de plus). */
-export const records = (courses: Course[]) => ([['5 km', 5], ['10 km', 10], ['Semi-marathon', 21.1], ['Marathon', 42.2]] as const).flatMap(([nom, km]) => { const l = courses.filter(c => c.km >= km && c.km <= km * 1.05).map(c => ({ nom, sec: c.min * 60 * km / c.km, date: cle(new Date(c.debut)) })).sort((a, b) => a.sec - b.sec); return l.length ? [l[0]] : []; });
+/** Meilleurs temps : ceux mesurés à l'intérieur des courses, sinon une course de la bonne distance (jusqu'à 5 % de plus). */
+export const records = (courses: Course[]) => ([['5 km', 5], ['10 km', 10], ['Semi-marathon', 21.1], ['Marathon', 42.2]] as const).flatMap(([nom, km]) => { const l = courses.filter(c => c.meilleurs?.[nom] || c.km >= km && c.km <= km * 1.05).map(c => ({ nom, sec: c.meilleurs?.[nom] ?? c.min * 60 * km / c.km, date: cle(new Date(c.debut)) })).sort((a, b) => a.sec - b.sec); return l.length ? [l[0]] : []; });

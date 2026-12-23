@@ -54,7 +54,7 @@ export function synchroniser(): Promise<void> {
     const naissance = lire().profil && !lire().profil!.fcMax ? await essai(() => getDateOfBirthAsync(), undefined) : undefined;
     if (naissance) maj(e => ({ profil: e.profil && { ...e.profil, fcMax: fcMaxAge((Date.now() - naissance.getTime()) / 3.15576e10) } }));
     const premier = !lire().santeLe, depuis = versDate(plus(aujourdhui(), premier ? -730 : -14)), c = await courses(), q = await quotidien(depuis), s = await sommeil(versDate(plus(aujourdhui(), premier ? -365 : -14)));
-    maj(e => ({ courses: fusionner(e.courses.filter(x => x.source === 'Archive Strava'), c), sante: { ...e.sante, repos: melanger(e.sante.repos, q.repos ?? []), vfc: melanger(e.sante.vfc, q.vfc ?? []), poids: melanger(e.sante.poids, q.poids ?? []), vo2: melanger(e.sante.vo2, q.vo2 ?? []), sommeil: melanger(e.sante.sommeil, s) }, santeLe: new Date().toISOString() })); rapprocher();
+    maj(e => ({ courses: fusionner(e.courses.filter(x => x.source === 'Archive Strava' || x.source === 'Capture'), c), sante: { ...e.sante, repos: melanger(e.sante.repos, q.repos ?? []), vfc: melanger(e.sante.vfc, q.vfc ?? []), poids: melanger(e.sante.poids, q.poids ?? []), vo2: melanger(e.sante.vo2, q.vo2 ?? []), sommeil: melanger(e.sante.sommeil, s) }, santeLe: new Date().toISOString() })); rapprocher();
   })().finally(() => { enCours = null; });
 }
 /** Prévient l'app dès qu'une course arrive dans Apple Santé. */

@@ -56,7 +56,7 @@ Si l'identifiant `fr.foulee.coachrun` est déjà pris, change `bundleIdentifier`
 | Moteur d'entraînement | `src/logique/moteur.ts` | Construit les semaines et applique les garde-fous, même sur les idées de l'IA |
 | Coach | `src/services/coach.ts` | Conversation, outils, mémoire, bilan du dimanche, lecture des captures |
 | Apple Santé | `src/services/sante.ios.ts` | Courses, cœur, sommeil, poids, VO₂ max |
-| Archive Strava | `src/logique/archive.ts` | Lit tout l'historique du compte |
+| Archive Strava | `src/logique/archive.ts`, `src/logique/traces.ts` | Lit toutes les stats du compte : résumé, puis chaque fichier FIT, GPX ou TCX (temps au kilomètre, zones, meilleurs temps). Le tracé GPS n'est pas gardé |
 | Clé API Strava | `src/services/strava.ts` | Affichage seulement, voir ci-dessous |
 | Montre | `src/logique/montre.ts` | Fichier `.workout` pour l'Apple Watch |
 
@@ -64,7 +64,7 @@ Si l'identifiant `fr.foulee.coachrun` est déjà pris, change `bundleIdentifier`
 
 **Garde-fous.** Au plus deux séances dures par semaine et jamais deux jours de suite, au moins un jour de repos, hausse de volume limitée à 15 %, aucune séance dure tant qu'une gêne est signalée.
 
-**Strava et l'IA.** Le [règlement de l'API Strava](https://www.strava.com/legal/api_policy) (articles 3.5 et 5.3) interdit de fournir ses données à une IA, directement ou par une base intermédiaire, même pour un usage personnel. La clé sert donc à afficher les activités. Le coach lit l'archive et Apple Santé. Un test vérifie cette séparation.
+**Strava et l'IA.** Le [règlement de l'API Strava](https://www.strava.com/legal/api_policy) (articles 3.5 et 5.3) interdit de fournir ses données à une IA, directement ou par une base intermédiaire, même pour un usage personnel. La clé sert donc à afficher les activités. Le coach lit les stats Strava par l'archive du compte, par Apple Santé et par les captures d'écran. La voie officielle pour les abonnés (Strava MCP) refuse l'inscription de cette app : au 23 décembre 2026, Strava n'accepte que Claude et Gemini. Un test vérifie cette séparation.
 
 **Clés.** Elles sont dans le Trousseau de l'iPhone, jamais dans le code.
 

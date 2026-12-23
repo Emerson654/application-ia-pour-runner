@@ -12,7 +12,12 @@ export interface Seance {
   etapes: Etape[]; exercices: Exercice[]; min: number; km: number;
   statut: Statut; courseId?: string; change?: string; libre?: boolean; exosFaits?: number[];
 }
-export interface Course { id: string; debut: string; min: number; km: number; fc?: number; fcMax?: number; zones?: number[]; source: string }
+export interface Course { id: string; debut: string; min: number; km: number; fc?: number; fcMax?: number; zones?: number[]; source: string;
+  nom?: string; dplus?: number; effort?: number; cadence?: number; calories?: number; materiel?: string;
+  /** Secondes de chaque kilomètre, et meilleurs temps réalisés dans la course. */
+  splits?: number[]; meilleurs?: Record<string, number>; fichier?: string }
+/** Une activité d'un autre sport : date, sport, km, minutes. */
+export interface Autre { le: string; sport: string; km: number; min: number }
 export interface Ressenti { id: string; date: string; seanceId?: string; effort: number; jambes: string; genes: string[]; mot: string }
 
 export type Quand = 'toutes' | 'courses' | 'renfo';
