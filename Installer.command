@@ -37,32 +37,38 @@ fabriquer() { local d="$1"; shift; xcodebuild -quiet -workspace ios/Foulee.xcwor
 oublier() { local u; [ -f "$PROFIL" ] && u=$(grep -a -A1 "<key>UUID</key>" "$PROFIL" | grep -oE "[0-9a-f]{8}-[0-9a-f-]{27}") && rm -f "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/$u.mobileprovision"; rm -f "$PROFIL"; }
 VERSION="$(git rev-parse HEAD 2>/dev/null)$(git status --porcelain -- src app.json package-lock.json 2>/dev/null | shasum)"
 
-echo "$LISTE" | while IFS='|' read -r -u 3 UDID NOM IOS; do
+# Construit et signe. Affiche la cause en clair si ça échoue.
+construire() {
+  echo "   Fabrication et signature (plusieurs minutes la première fois)…"
+  fabriquer "generic/platform=iOS" && { echo "$VERSION" > build/version.txt; return 0; }
+  if grep -qE "PLA Update available|Program License Agreement" build/etape.log; then echo "   Apple a mis à jour son contrat développeur. J’ouvre la page : accepte-le, attends 5 minutes, puis relance."; open "https://developer.apple.com/account"
+  else echo "   Échec. Envoie ces lignes à Claude :"; grep -E "error|Error" build/etape.log | sort -u | tail -6; fi
+  return 1
+}
+installer() {
+  local UDID="$1" NOM="$2" IOS="$3" REP
   echo; echo "→ $NOM (iOS $IOS)"
   if ! autorise "$UDID"; then
     echo "   J’ajoute cet iPhone à ton compte Apple…"
     fabriquer "id=$UDID" -destination-timeout 15 -allowProvisioningDeviceRegistration
-    if ! autorise "$UDID"; then
-      # Cet Xcode ne connaît pas ce modèle : il ne peut pas l'ajouter lui-même. L'ajout se fait une seule fois, sur le site d'Apple.
-      printf "%s" "$UDID" | pbcopy
-      echo; echo "   Cet iPhone est plus récent que ton Xcode : ajoute-le une fois sur la page Apple que j’ouvre."
-      echo "   Son numéro est déjà copié. Platform : iOS. Device Name : le nom que tu veux. Device ID : Cmd+V."
-      echo "   Clique sur Continue puis Register, et reviens ici appuyer sur Entrée."
-      open "https://developer.apple.com/account/resources/devices/add"; read -r
-      oublier
-    fi
   fi
-  if ! autorise "$UDID" || [ "$(cat build/version.txt 2>/dev/null)" != "$VERSION" ]; then
-    echo "   Fabrication et signature (plusieurs minutes la première fois)…"
-    if ! fabriquer "generic/platform=iOS"; then
-      if grep -qE "PLA Update available|Program License Agreement" build/etape.log; then echo "   Apple a mis à jour son contrat développeur. J’ouvre la page : accepte-le, attends 5 minutes, puis relance."; open "https://developer.apple.com/account"; else echo "   Échec. Envoie ces lignes à Claude :"; grep -E "error|Error" build/etape.log | sort -u | tail -6; fi
-      continue
-    fi
-    echo "$VERSION" > build/version.txt
-  fi
-  if ! autorise "$UDID"; then echo "   Apple ne reconnaît pas encore cet iPhone. Vérifie qu’il est dans la liste des appareils, attends quelques minutes et relance."; oublier; open "https://developer.apple.com/account/resources/devices/list"; continue; fi
+  if ! autorise "$UDID"; then
+    # Cet Xcode ne connaît pas ce modèle : il ne peut pas l'ajouter lui-même. L'ajout se fait une seule fois, sur le site d'Apple.
+    printf "%s" "$UDID" | pbcopy
+    echo; echo "   Cet iPhone est plus récent que ton Xcode : ajoute-le une seule fois sur la page Apple qui s’ouvre."
+    echo "   • Platform : iOS"; echo "   • Device Name : iPhone de Papa, par exemple"; echo "   • Device ID : Cmd+V (le numéro est déjà copié)"
+    echo "   • Continue, puis Register"
+    open "https://developer.apple.com/account/resources/devices/add"
+    while ! autorise "$UDID"; do
+      echo; echo "   Appuie sur Entrée quand c’est fait (ou tape q pour arrêter)."; read -r REP
+      [ "$REP" = "q" ] && return 1
+      oublier; construire || return 1
+      autorise "$UDID" || echo "   Apple ne voit pas encore cet iPhone. Vérifie qu’il est dans la liste des appareils, patiente une minute et réessaie."
+    done
+  elif [ "$(cat build/version.txt 2>/dev/null)" != "$VERSION" ]; then construire || return 1; fi
   if node outils/iphone.cjs installer "$UDID" "$APP" 2>build/etape.log; then echo "   Installé ! Cherche l’icône Foulée sur l’iPhone."
-  elif grep -qiE "locked|PasswordProtected" build/etape.log; then echo "   L’iPhone est verrouillé. Déverrouille-le et relance ce fichier."
-  else echo "   L’installation n’a pas abouti. Envoie ces lignes à Claude :"; tail -4 build/etape.log; fi
-done 3<&0 < /dev/tty
+  elif grep -qiE "locked|PasswordProtected" build/etape.log; then echo "   L’iPhone est verrouillé. Déverrouille-le et relance ce fichier."; return 1
+  else echo "   L’installation n’a pas abouti. Envoie ces lignes à Claude :"; tail -4 build/etape.log; return 1; fi
+}
+for LIGNE in "${(@f)LISTE}"; do installer "${(@s:|:)LIGNE}"; done
 fini 0
