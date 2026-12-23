@@ -1,0 +1,13 @@
+<!-- @dsCard group="Données" height=92 -->
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Chiffres</title></head>
+<body>
+<div id="racine" class="f-pageapercu"></div>
+<script>
+var F = window.Foulee, h = React.createElement, X = F.Exemple;
+function Etat(p) { var s = React.useState(p.v); return p.f(s[0], s[1]); }
+ReactDOM.createRoot(document.getElementById('racine')).render(h(F.Chiffres,null,h(F.Chiffre,{valeur:'7,4',unite:'km',label:'Distance'}),h(F.Chiffre,{valeur:'6:05',unite:'/km',label:'Allure'}),h(F.Chiffre,{valeur:'124 à 142',label:'Cœur, en bpm'})));
+</script>
+</body>
+</html>

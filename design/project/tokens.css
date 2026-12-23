@@ -1,0 +1,106 @@
+/* Foulée, coach de course IA — generated from tokens.json */
+@font-face { font-family: "Funnel Display"; src: url("fonts/FunnelDisplay-Variable.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
+:root, [data-theme="light"] {
+  --fond: #FFFFFF;
+  --surface: #F5F3EF;
+  --surface-haute: #FFFFFF;
+  --ciel: #BFE1F6;
+  --ciel-clair: #E6F3FB;
+  --encre: #12212E;
+  --encre-douce: #4B5964;
+  --trait: #E2DFD8;
+  --trait-fort: #6E7981;
+  --piste: #C93621;
+  --sur-piste: #FFFFFF;
+  --piste-douce: #FBE3DD;
+  --bien: #1F7A4D;
+  --actif: #2B9A57;
+  --attention: #8A5A00;
+  --attention-douce: #FBEFD6;
+  --s-facile: #3A8CC7;
+  --s-seuil: #C98500;
+  --s-renfo: #7A4FA0;
+  --s-fractionne: #D63F2A;
+  --s-longue: #1E5FA8;
+  --zone-1: #F4CDC3;
+  --zone-2: #EDA593;
+  --zone-3: #E07A64;
+  --zone-4: #C93621;
+  --zone-5: #86200F;
+  --verre: rgba(255,255,255,0.72);
+  --verre-bord: rgba(18,33,46,0.1);
+  --salle-mur: #E3ECF0;
+  --salle-sol: #E9DCC8;
+  --salle-bois: #D9A968;
+  --salle-cadre: #3D4F5C;
+  --salle-metal: #BFC9CE;
+  --salle-caoutchouc: #26343F;
+  --salle-toile: #3A8CC7;
+  --salle-plante: #4E9A5B;
+  --flotte: 0 8px 28px rgba(18,33,46,0.14);
+}
+[data-theme="dark"] {
+  --fond: #0B141B;
+  --surface: #16232D;
+  --surface-haute: #223440;
+  --ciel: #1C4766;
+  --ciel-clair: #143142;
+  --encre: #EEF4F7;
+  --encre-douce: #A9B8C2;
+  --trait: #2A3B47;
+  --trait-fort: #8597A6;
+  --piste: #FF7E66;
+  --sur-piste: #2A0B05;
+  --piste-douce: #43231F;
+  --bien: #6FCB98;
+  --actif: #30A862;
+  --attention: #E8B45A;
+  --attention-douce: #3A2E17;
+  --s-facile: #4F9FD9;
+  --s-seuil: #C98F1A;
+  --s-renfo: #9B6BC9;
+  --s-fractionne: #EE5F47;
+  --s-longue: #3E74D0;
+  --zone-1: #5E3029;
+  --zone-2: #8C4234;
+  --zone-3: #BD5743;
+  --zone-4: #FF7E66;
+  --zone-5: #FFC4B6;
+  --verre: rgba(28,43,54,0.72);
+  --verre-bord: rgba(255,255,255,0.14);
+  --salle-mur: #2A4252;
+  --salle-sol: #54483C;
+  --salle-bois: #A97B45;
+  --salle-cadre: #8296A4;
+  --salle-metal: #C6D2D9;
+  --salle-caoutchouc: #17232C;
+  --salle-toile: #4F9FD9;
+  --salle-plante: #5DA96B;
+  --flotte: 0 8px 28px rgba(0,0,0,0.45);
+}
+:root {
+  --esp-1: 4px;
+  --esp-2: 8px;
+  --esp-3: 12px;
+  --esp-4: 16px;
+  --esp-5: 20px;
+  --esp-6: 24px;
+  --esp-8: 36px;
+  --r-s: 10px;
+  --r-m: 14px;
+  --r-l: 22px;
+  --r-feuille: 34px;
+  --r-plein: 999px;
+  --font-titre: "Funnel Display", -apple-system, system-ui, sans-serif;
+  --font-texte: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+}
+.grand-titre { font-family: var(--font-titre); font-size: 34px; line-height: 38px; font-weight: 600; letter-spacing: -0.02em; }
+.chiffre-xl { font-family: var(--font-titre); font-size: 48px; line-height: 50px; font-weight: 500; letter-spacing: -0.02em; }
+.titre-1 { font-family: var(--font-titre); font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; }
+.chiffre { font-family: var(--font-titre); font-size: 24px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; }
+.titre-2 { font-family: var(--font-titre); font-size: 22px; line-height: 26px; font-weight: 600; letter-spacing: -0.015em; }
+.corps { font-family: var(--font-texte); font-size: 17px; line-height: 22px; font-weight: 400; }
+.corps-fort { font-family: var(--font-texte); font-size: 17px; line-height: 22px; font-weight: 600; }
+.detail { font-family: var(--font-texte); font-size: 15px; line-height: 20px; font-weight: 400; }
+.note { font-family: var(--font-texte); font-size: 13px; line-height: 18px; font-weight: 400; }
+.onglet { font-family: var(--font-texte); font-size: 11px; line-height: 13px; font-weight: 500; }

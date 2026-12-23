@@ -1,0 +1,13 @@
+<!-- @dsCard group="Saisie" height=226 -->
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Choix</title></head>
+<body>
+<div id="racine" class="f-pageapercu"></div>
+<script>
+var F = window.Foulee, h = React.createElement, X = F.Exemple;
+function Etat(p) { var s = React.useState(p.v); return p.f(s[0], s[1]); }
+ReactDOM.createRoot(document.getElementById('racine')).render(h(Etat, {v:1, f:(v,s)=>h('div',{className:'f-pile'},h(F.Choix,{pente:1,titre:'Frais',detail:'Finir chaque séance avec de la réserve',actif:v===0,onClick:()=>s(0)}),h(F.Choix,{pente:3,titre:'Régulier',detail:'Deux séances exigeantes, le reste facile',actif:v===1,onClick:()=>s(1)}))}));
+</script>
+</body>
+</html>

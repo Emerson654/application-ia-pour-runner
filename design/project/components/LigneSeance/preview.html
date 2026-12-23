@@ -1,0 +1,13 @@
+<!-- @dsCard group="Listes" height=340 -->
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>LigneSeance</title></head>
+<body>
+<div id="racine" class="f-pageapercu"></div>
+<script>
+var F = window.Foulee, h = React.createElement, X = F.Exemple;
+function Etat(p) { var s = React.useState(p.v); return p.f(s[0], s[1]); }
+ReactDOM.createRoot(document.getElementById('racine')).render(h('div',{className:'f-liste'},['mar','jeu','sam','dim'].map(k=>h(F.LigneSeance,Object.assign({key:k},X.SEANCES[k],{jour:X.SEANCES[k].jour.slice(0,3)+'.'})))));
+</script>
+</body>
+</html>

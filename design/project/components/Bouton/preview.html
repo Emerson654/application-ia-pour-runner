@@ -1,0 +1,13 @@
+<!-- @dsCard group="Actions" height=140 -->
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Bouton</title></head>
+<body>
+<div id="racine" class="f-pageapercu"></div>
+<script>
+var F = window.Foulee, h = React.createElement, X = F.Exemple;
+function Etat(p) { var s = React.useState(p.v); return p.f(s[0], s[1]); }
+ReactDOM.createRoot(document.getElementById('racine')).render(h('div', {className:'f-rang'}, h(F.Bouton, {variante:'principal'}, 'Voir la séance'), h(F.Bouton, {icone:'coach'}, 'En discuter'), h(F.Bouton, {variante:'nu'}, 'Plus tard'), h(F.Bouton, {variante:'nu', icone:'reglages', 'aria-label':'Réglages'}), h(F.Bouton, {variante:'principal', disabled:true}, 'Ajouter')));
+</script>
+</body>
+</html>

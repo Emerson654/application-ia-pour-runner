@@ -1,0 +1,7 @@
+{
+  "cli": { "version": ">=19.1.0", "appVersionSource": "remote" },
+  "build": {
+    "papa": { "distribution": "internal", "autoIncrement": true, "ios": { "resourceClass": "default" } },
+    "development": { "developmentClient": true, "distribution": "internal" }
+  }
+}

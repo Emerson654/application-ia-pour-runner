@@ -1,1 +1,85 @@
-# application-ia-pour-runner
+# Foulée
+
+App iPhone de coaching de course à pied, faite pour une seule personne. Pas de serveur : tout est sur le téléphone. Design : proposition A, Horizon.
+
+![Aperçu de l’app, avec des données de test](docs/apercu.png)
+
+## Installer sur l'iPhone, sans App Store et sans Mac
+
+Il faut un compte Apple Developer payant, un compte Expo gratuit (expo.dev) et Node.js 22 sur un ordinateur, Windows compris.
+
+1. Télécharge ce dépôt, ouvre un terminal dans son dossier et installe les dépendances :
+
+   ```bash
+   npm install
+   ```
+
+2. Connecte ton compte Expo :
+
+   ```bash
+   npx eas-cli@latest login
+   ```
+
+3. Crée le projet Expo (une seule fois) :
+
+   ```bash
+   npx eas-cli@latest init
+   ```
+
+4. Enregistre l'iPhone. La commande donne un lien à ouvrir **sur le téléphone de la personne** :
+
+   ```bash
+   npx eas-cli@latest device:create
+   ```
+
+5. Fabrique l'app. Expo demande ton identifiant Apple, puis crée les certificats tout seul :
+
+   ```bash
+   npx eas-cli@latest build --platform ios --profile papa
+   ```
+
+6. À la fin, ouvre le lien d'installation sur l'iPhone. Si iOS le demande, active le mode développeur : Réglages, Confidentialité et sécurité, Mode développeur.
+
+Si l'identifiant `fr.foulee.coachrun` est déjà pris, change `bundleIdentifier` dans `app.json`. L'autorisation d'installation expire au bout d'un an : relance l'étape 5. Les données restent si tu installes par-dessus.
+
+## Premier lancement
+
+1. **Apple Santé** : touche « Relier », puis accepte tout.
+2. **Historique Strava** : importe l'archive ZIP du compte. Elle se demande sur strava.com (Réglages, Mon compte, Télécharger ou supprimer votre compte, puis « Demander votre archive »). Ne touche pas au bouton de suppression.
+3. **Questionnaire**, puis Réglages, « Clés et connexions » : colle la clé Gemini.
+4. Dans l'app Strava, active « Envoyer vers Santé » pour les prochaines courses.
+
+## Comment ça marche
+
+| Sujet | Où | Ce que ça fait |
+| --- | --- | --- |
+| Moteur d'entraînement | `src/logique/moteur.ts` | Construit les semaines et applique les garde-fous, même sur les idées de l'IA |
+| Coach | `src/services/coach.ts` | Conversation, outils, mémoire, bilan du dimanche, lecture des captures |
+| Apple Santé | `src/services/sante.ios.ts` | Courses, cœur, sommeil, poids, VO₂ max |
+| Archive Strava | `src/logique/archive.ts` | Lit tout l'historique du compte |
+| Clé API Strava | `src/services/strava.ts` | Affichage seulement, voir ci-dessous |
+| Montre | `src/logique/montre.ts` | Fichier `.workout` pour l'Apple Watch |
+
+**Dimanche.** Rappel à 18 h. Le bilan se prépare à l'ouverture de l'app, ou avant si iOS laisse tourner la tâche de fond. Sans validation, le planning proposé s'applique lundi. Sans réseau, le moteur local fait la semaine.
+
+**Garde-fous.** Au plus deux séances dures par semaine et jamais deux jours de suite, au moins un jour de repos, hausse de volume limitée à 15 %, aucune séance dure tant qu'une gêne est signalée.
+
+**Strava et l'IA.** Le [règlement de l'API Strava](https://www.strava.com/legal/api_policy) (articles 3.5 et 5.3) interdit de fournir ses données à une IA, directement ou par une base intermédiaire, même pour un usage personnel. La clé sert donc à afficher les activités. Le coach lit l'archive et Apple Santé. Un test vérifie cette séparation.
+
+**Clés.** Elles sont dans le Trousseau de l'iPhone, jamais dans le code.
+
+## Vérifier le code
+
+```bash
+npm run verifier
+```
+
+Le parcours complet dans un navigateur (il faut Playwright) :
+
+```bash
+npx expo export -p web --output-dir dist && node tests/e2e/parcours.cjs dist captures
+```
+
+## Maquettes
+
+`design/` contient les sources des trois propositions de design et du système de design (jetons, icônes, salle, composants). Les scripts de `design/outils/` ont servi à les générer et contiennent des chemins propres à la session d’origine.

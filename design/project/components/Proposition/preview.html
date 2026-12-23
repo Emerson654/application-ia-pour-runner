@@ -1,0 +1,13 @@
+<!-- @dsCard group="Coach" height=240 -->
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Proposition</title></head>
+<body>
+<div id="racine" class="f-pageapercu"></div>
+<script>
+var F = window.Foulee, h = React.createElement, X = F.Exemple;
+function Etat(p) { var s = React.useState(p.v); return p.f(s[0], s[1]); }
+ReactDOM.createRoot(document.getElementById('racine')).render(h(Etat, {v:null, f:(v,s)=>h(F.Proposition,{jour:'Samedi 16 janvier',avant:'Seuil 3 × 8 min',apres:'Seuil 2 × 8 min',raison:'9 minutes de moins, même allure.',etat:v,onAccepter:()=>s('ok'),onGarder:()=>s('non')})}));
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Foulée",
+    "slug": "foulee",
+    "version": "1.0.0",
+    "scheme": "foulee",
+    "orientation": "portrait",
+    "platforms": ["ios", "web"],
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "locales": { "fr": "./assets/fr.json" },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "fr.foulee.coachrun",
+      "icon": { "light": "./assets/icon.png", "dark": "./assets/icon-dark.png", "tinted": "./assets/icon-tinted.png" },
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false, "CFBundleDevelopmentRegion": "fr" }
+    },
+    "web": { "output": "single", "favicon": "./assets/favicon.png" },
+    "plugins": [
+      "expo-router", "expo-font", "expo-sqlite", "expo-secure-store", "expo-background-task", "expo-web-browser", "expo-sharing", "expo-document-picker",
+      ["expo-splash-screen", { "backgroundColor": "#BFE1F6", "image": "./assets/splash.png", "imageWidth": 140, "dark": { "backgroundColor": "#1C4766", "image": "./assets/splash-dark.png" } }],
+      ["expo-image-picker", { "photosPermission": "Foulée lit la capture que tu choisis pour y relever tes mesures.", "cameraPermission": false, "microphonePermission": false }],
+      ["@kingstinct/react-native-healthkit", { "NSHealthShareUsageDescription": "Foulée lit tes courses, ton cœur, ton sommeil et ton poids pour adapter ton entraînement. Le coach IA reçoit ces données quand tu lui parles.", "NSHealthUpdateUsageDescription": false, "background": true }],
+      "expo-notifications"
+    ],
+    "experiments": { "typedRoutes": false }
+  }
+}

@@ -1,0 +1,13 @@
+<!-- @dsCard group="Icônes" height=314 -->
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Icone</title></head>
+<body>
+<div id="racine" class="f-pageapercu large"></div>
+<script>
+var F = window.Foulee, h = React.createElement, X = F.Exemple;
+function Etat(p) { var s = React.useState(p.v); return p.f(s[0], s[1]); }
+ReactDOM.createRoot(document.getElementById('racine')).render(h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(88px,1fr))',gap:'22px 8px',justifyItems:'center'}},Object.keys(F.ICONES).map(n=>h('div',{key:n,style:{display:'grid',justifyItems:'center',gap:6,fontSize:13,color:'var(--encre)'}},h(F.Icone,{nom:n}),n))));
+</script>
+</body>
+</html>

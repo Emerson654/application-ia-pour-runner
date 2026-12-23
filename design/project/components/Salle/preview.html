@@ -1,0 +1,13 @@
+<!-- @dsCard group="Salle" height=329 -->
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Salle</title></head>
+<body>
+<div id="racine" class="f-pageapercu large"></div>
+<script>
+var F = window.Foulee, h = React.createElement, X = F.Exemple;
+function Etat(p) { var s = React.useState(p.v); return p.f(s[0], s[1]); }
+ReactDOM.createRoot(document.getElementById('racine')).render(h(Etat, {v:{halteres:12,banc:true}, f:(v,s)=>h('div',{style:{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:20}},[['Sans matériel',{}],['Maison',{halteres:12,banc:true,elastiques:true,barre:60}],['Salle de sport',F.SALLE_COMPLETE]].map(x=>h('div',{key:x[0]},h(F.Salle,{equip:x[1]}),h('p',{style:{textAlign:'center'}},x[0]))))}));
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!-- @dsCard group="Saisie" height=136 -->
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Puces</title></head>
+<body>
+<div id="racine" class="f-pageapercu"></div>
+<script>
+var F = window.Foulee, h = React.createElement, X = F.Exemple;
+function Etat(p) { var s = React.useState(p.v); return p.f(s[0], s[1]); }
+ReactDOM.createRoot(document.getElementById('racine')).render(h(Etat, {v:['Genou'], f:(v,s)=>h(F.Puces,{multiple:true,label:'Gêne',options:['Aucune','Genou','Mollet','Tendon','Hanche'],valeur:v,onChange:s})}));
+</script>
+</body>
+</html>

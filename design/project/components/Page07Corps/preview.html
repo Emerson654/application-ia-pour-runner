@@ -1,0 +1,13 @@
+<!-- @dsCard group="Pages : premier lancement" height=949 width=960 -->
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Corps</title></head>
+<body>
+<div id="racine" class="f-nue"></div>
+<script>
+var F = window.Foulee, h = React.createElement, X = F.Exemple;
+function Etat(p) { var s = React.useState(p.v); return p.f(s[0], s[1]); }
+ReactDOM.createRoot(document.getElementById('racine')).render(h(F.Page07Corps));
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!-- @dsCard group="Courbes" height=174 -->
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Horizon</title></head>
+<body>
+<div id="racine" class="f-pageapercu"></div>
+<script>
+var F = window.Foulee, h = React.createElement, X = F.Exemple;
+function Etat(p) { var s = React.useState(p.v); return p.f(s[0], s[1]); }
+ReactDOM.createRoot(document.getElementById('racine')).render(h('div',{style:{background:'linear-gradient(var(--ciel),var(--ciel-clair))',margin:'-20px',padding:'20px 20px 0'}},h(F.Horizon,{passe:X.FORME,prevu:X.FORME_PREVUE})));
+</script>
+</body>
+</html>

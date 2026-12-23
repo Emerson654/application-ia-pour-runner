@@ -1,0 +1,3 @@
+import hooks from 'eslint-plugin-react-hooks';
+import ts from 'typescript-eslint';
+export default ts.config({ ignores: ['ios', 'dist', 'node_modules', 'tests/e2e', '*.mjs'] }, { files: ['**/*.{ts,tsx}'], extends: [ts.configs.base], plugins: { 'react-hooks': hooks }, languageOptions: { parserOptions: { projectService: true } }, rules: { '@typescript-eslint/no-floating-promises': 'error', '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: { attributes: false, properties: false } }], '@typescript-eslint/no-unused-vars': ['error', { caughtErrors: 'none', argsIgnorePattern: '^_' }], 'react-hooks/rules-of-hooks': 'error', 'react-hooks/exhaustive-deps': 'warn' } });
