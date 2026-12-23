@@ -6,7 +6,7 @@ App iPhone de coaching de course à pied, faite pour une seule personne. Pas de 
 
 ## Installer sur l'iPhone, avec un Mac
 
-Branche l'iPhone, puis **double-clique sur `Installer.command`**. Il fabrique l'app, la signe et l'installe. Relance-le pour chaque mise à jour, les données de l'app restent.
+Branche l'iPhone, puis **double-clique sur `Installer.command`**. Il fabrique l'app, la signe et l'installe. Il récupère d'abord la dernière version sur GitHub : relance-le pour chaque mise à jour, les données de l'app restent.
 
 Il faut Xcode, Node.js 22, CocoaPods et un compte Apple Developer payant connecté dans Xcode. Si l'iPhone est plus récent que Xcode, le script ouvre une fois la page d'Apple où l'ajouter, avec son numéro déjà copié.
 
@@ -59,9 +59,10 @@ Si l'identifiant `fr.foulee.coachrun` est déjà pris, change `bundleIdentifier`
 ## Premier lancement
 
 1. **Apple Santé** : touche « Relier », puis accepte tout.
-2. **Historique Strava** : importe l'archive ZIP du compte. Elle se demande sur strava.com (Réglages, Mon compte, Télécharger ou supprimer votre compte, puis « Demander votre archive »). Ne touche pas au bouton de suppression.
-3. **Questionnaire**, puis Réglages, « Clés et connexions » : colle la clé Gemini.
-4. Dans l'app Strava, active « Envoyer vers Santé » pour les prochaines courses.
+2. **Strava** : touche « Connecter » et suis les trois étapes. Toutes les activités du compte s'affichent dans l'app. On retrouve cette page dans Réglages, partie Sources.
+3. **Historique pour le coach** : touche « Ajouter », l'app ouvre la page où demander l'archive du compte. Ne touche pas à la suppression du compte, sur la même page. Quand l'e-mail arrive, importe le ZIP au même endroit.
+4. **Questionnaire**, puis Réglages, « Clés et connexions » : colle la clé Gemini.
+5. Dans l'app Strava, active « Envoyer vers Santé » pour les prochaines courses.
 
 ## Comment ça marche
 
@@ -71,7 +72,7 @@ Si l'identifiant `fr.foulee.coachrun` est déjà pris, change `bundleIdentifier`
 | Coach | `src/services/coach.ts` | Conversation, outils, mémoire, bilan du dimanche, lecture des captures |
 | Apple Santé | `src/services/sante.ios.ts` | Courses, cœur, sommeil, poids, VO₂ max |
 | Archive Strava | `src/logique/archive.ts`, `src/logique/traces.ts` | Lit toutes les stats du compte : résumé, puis chaque fichier FIT, GPX ou TCX (temps au kilomètre, zones, meilleurs temps). Le tracé GPS n'est pas gardé |
-| Clé API Strava | `src/services/strava.ts` | Affichage seulement, voir ci-dessous |
+| Connexion Strava | `src/services/strava.ts`, `src/app/strava.tsx` | Toutes les activités du compte, en affichage seulement, voir ci-dessous |
 | Montre | `src/logique/montre.ts` | Fichier `.workout` pour l'Apple Watch |
 
 **Dimanche.** Rappel à 18 h. Le bilan se prépare à l'ouverture de l'app, ou avant si iOS laisse tourner la tâche de fond. Sans validation, le planning proposé s'applique lundi. Sans réseau, le moteur local fait la semaine.

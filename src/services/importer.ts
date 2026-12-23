@@ -6,6 +6,8 @@ import { analyser, lireFit, lireXml } from '@/logique/traces';
 import type { Course } from '@/logique/types';
 import { fcMax, lire, maj, rapprocher } from './etat';
 export interface Resultat { courses: number; depuis: string; autres: number; detaillees: number }
+/** Reconnaît un ZIP à ses deux premiers octets : le nom du fichier peut avoir perdu son extension. */
+async function ouvrirSiZip(f: File) { const h = f.open(), t = await h.readBytes(2); if (t[0] === 0x50 && t[1] === 0x4b) return h; h.close(); return null; }
 const pause = () => new Promise<void>(f => setTimeout(f, 0));
 /** Détaille une course à partir de son fichier : zones, temps au kilomètre, meilleurs temps. */
 async function detailler(z: Zip, noms: Map<string, string>, c: Course, max: number): Promise<Course> {
@@ -18,7 +20,7 @@ async function detailler(z: Zip, noms: Map<string, string>, c: Course, max: numb
  */
 export async function importerArchive(progres?: (fait: number, total: number) => void): Promise<Resultat | null> {
   const r = await Documents.getDocumentAsync({ type: ['application/zip', 'text/csv', 'text/comma-separated-values'], copyToCacheDirectory: true }); if (r.canceled) return null;
-  const f = new File(r.assets[0].uri), estZip = /\.zip$/i.test(r.assets[0].name), h = estZip ? f.open() : null;
+  const f = new File(r.assets[0].uri), h = await ouvrirSiZip(f);
   try {
     let z: Zip | null = null, texte: string;
     if (h) { z = await ouvrirZip({ taille: h.size ?? f.size ?? 0, lire: (a, n) => { h.offset = a; return h.readBytes(n); } }, inflateSync); const csv = z.noms.find(n => /(^|\/)activit[^/]*\.csv$/i.test(n)); if (!csv) throw new Error('activities.csv est introuvable dans cette archive.'); texte = new TextDecoder().decode(await z.extraire(csv)); } else texte = await f.text();

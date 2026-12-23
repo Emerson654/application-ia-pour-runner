@@ -8,18 +8,29 @@ fini() { echo; echo "Appuie sur Entrée pour fermer."; read -r; exit "$1"; }
 rate() { echo; echo "Échec : $1"; [ -n "$2" ] && { echo "Envoie ces lignes à Claude :"; grep -E "error|Error|ERR|ERREUR" "$2" | sort -u | tail -6; }; fini 1; }
 autorise() { [ -f "$PROFIL" ] && grep -a -q "$1" "$PROFIL"; }
 
+natif() { cat app.json package-lock.json | shasum; }
+
 echo "FOULÉE — installation"; echo
+mkdir -p build
+# Récupère la dernière version sur GitHub, puis se relance avec elle.
+if [ -z "$FOULEE_A_JOUR" ] && [ -d .git ]; then
+  export FOULEE_A_JOUR=1; AVANT=$(git rev-parse HEAD)
+  [ ! -f build/natif.txt ] && [ -d ios/Pods ] && natif > build/natif.txt
+  if GIT_TERMINAL_PROMPT=0 git pull -q --ff-only origin main > build/etape.log 2>&1; then
+    if [ "$AVANT" != "$(git rev-parse HEAD)" ]; then echo "Nouvelle version récupérée."; echo; exec ./Installer.command; fi
+  else echo "Mise à jour impossible (pas d’accès à GitHub) : j’installe la version déjà présente."; echo; fi
+fi
 echo "1. Branche l’iPhone au Mac, déverrouille-le et garde-le déverrouillé."
 echo "2. S’il le demande, touche « Se fier »."
 echo "3. Mode développeur activé : Réglages › Confidentialité et sécurité › Mode développeur."
 echo; echo "Un nouvel iPhone sera ajouté à ton compte développeur Apple."; echo "Appuie sur Entrée quand c’est prêt."; read -r
 
 command -v node >/dev/null || rate "Node.js n’est pas installé (nodejs.org)."
-mkdir -p build
-[ -d node_modules/expo ] || { echo "Premier lancement : je télécharge les composants…"; npm ci --no-audit --no-fund > build/etape.log 2>&1 || rate "téléchargement des composants" build/etape.log; }
-if [ ! -d ios/Pods ]; then
+if [ ! -d node_modules/expo ] || [ ! -d ios/Pods ] || [ "$(natif)" != "$(cat build/natif.txt 2>/dev/null)" ]; then
   echo "Je prépare le projet iPhone (quelques minutes)…"
-  { CI=1 npx expo prebuild -p ios --no-install && (cd ios && pod install); } > build/etape.log 2>&1 || rate "préparation du projet iPhone" build/etape.log
+  npm ci --no-audit --no-fund > build/etape.log 2>&1 || rate "téléchargement des composants" build/etape.log
+  { CI=1 npx expo prebuild -p ios --no-install && (cd ios && { pod install || { rm -f Podfile.lock; pod install; }; }); } > build/etape.log 2>&1 || rate "préparation du projet iPhone" build/etape.log
+  natif > build/natif.txt
 fi
 
 # Ton équipe Apple : lue dans le projet, sinon demandée une seule fois.
