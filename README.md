@@ -4,7 +4,13 @@ App iPhone de coaching de course à pied, faite pour une seule personne. Pas de 
 
 ![Aperçu de l’app, avec des données de test](docs/apercu.png)
 
-## Installer sur l'iPhone, sans App Store et sans Mac
+## Installer sur l'iPhone, avec un Mac
+
+Branche l'iPhone, puis **double-clique sur `Installer.command`**. Il fabrique l'app, la signe et l'installe. Relance-le pour chaque mise à jour, les données de l'app restent.
+
+Il faut Xcode, Node.js 22, CocoaPods et un compte Apple Developer payant connecté dans Xcode. Si l'iPhone est plus récent que Xcode, le script ouvre une fois la page d'Apple où l'ajouter, avec son numéro déjà copié.
+
+## Sans Mac, avec Expo
 
 Il faut un compte Apple Developer payant, un compte Expo gratuit (expo.dev), ainsi que Node.js 22 et Git sur un ordinateur, Windows compris.
 

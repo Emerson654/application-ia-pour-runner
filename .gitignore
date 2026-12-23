@@ -47,3 +47,9 @@ yarn-error.*
 .env
 .env.*
 captures/
+
+# Installer.command
+/build/
+.equipe-apple
+compilation.log
+signature.log
