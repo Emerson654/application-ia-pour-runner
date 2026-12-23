@@ -6,9 +6,17 @@ App iPhone de coaching de course à pied, faite pour une seule personne. Pas de 
 
 ## Installer sur l'iPhone, sans App Store et sans Mac
 
-Il faut un compte Apple Developer payant, un compte Expo gratuit (expo.dev) et Node.js 22 sur un ordinateur, Windows compris.
+Il faut un compte Apple Developer payant, un compte Expo gratuit (expo.dev), ainsi que Node.js 22 et Git sur un ordinateur, Windows compris.
 
-1. Télécharge ce dépôt, ouvre un terminal dans son dossier et installe les dépendances :
+1. Récupère le code avec Git (le ZIP de GitHub ne suffit pas, l'outil d'Expo a besoin de Git) :
+
+   ```bash
+   git clone https://github.com/Emerson654/application-ia-pour-runner.git
+   ```
+
+   ```bash
+   cd application-ia-pour-runner
+   ```
 
    ```bash
    npm install
