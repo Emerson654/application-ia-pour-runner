@@ -10,7 +10,7 @@ import { Pente } from '@/ui/icones';
 import { useC } from '@/ui/theme';
 export const EFFORTS = ['Facile', 'Bien', 'Correct', 'Dur', 'Très dur'];
 export default function Ressenti() {
-  const { id } = useLocalSearchParams<{ id: string }>(), c = useC(), s = useEtat(e => e.seances.find(x => x.id === id)), k = useEtat(e => e.courses.find(x => x.id === s?.courseId)), avant = lire().ressentis.find(r => r.seanceId === id), modele = useEtat(e => e.modele);
+  const { id } = useLocalSearchParams<{ id: string }>(), c = useC(), s = useEtat(e => e.seances.find(x => x.id === id)), k = useEtat(e => e.courses.find(x => x.id === s?.courseId)), avant = lire().ressentis.find(r => r.seanceId === id), modele = useEtat(e => e.ia);
   const [n, setN] = useState(avant?.effort ?? 0), [j, setJ] = useState(avant?.jambes ?? 'Normales'), [g, setG] = useState<string[]>(avant?.genes ?? ['Aucune']), [mot, setMot] = useState(avant?.mot ?? ''), mal = !g.includes('Aucune');
   if (!s) return <Page titre="Ressenti"><Phrase titre="Séance introuvable">Elle a peut-être été remplacée.</Phrase></Page>;
   const envoyer = () => {

@@ -5,6 +5,7 @@ import { cle, ecart, lundi, plus } from '@/logique/dates';
 import { alluresDe, avecRegles, INTENSITES, reglerAllures, type Contexte } from '@/logique/moteur';
 import { associer, genesActives } from '@/logique/suivi';
 import type { Autre, Bilan, Course, Intensite, Message, PlanIA, Profil, Ressenti, Sante, Seance, Souvenir } from '@/logique/types';
+import type { Connexion } from './ia/commun';
 import * as kv from './kv';
 
 export interface Etat {
@@ -12,13 +13,13 @@ export interface Etat {
   souvenirs: Souvenir[]; messages: Message[]; bilans: Bilan[]; portrait: { texte: string; le: string; courses: number } | null;
   /** Le dernier planning écrit par l'IA. Tant qu'il n'existe pas, l'app n'en montre aucun. */
   plan: PlanIA | null;
-  santeActive: boolean; santeLe: string | null; aNoter: string[]; archiveLe: string | null; autres: Autre[]; modele: string | null; rappels: { seance: boolean; ressenti: boolean; bilan: boolean };
+  santeActive: boolean; santeLe: string | null; aNoter: string[]; archiveLe: string | null; autres: Autre[]; /** L'IA branchée, ou rien. Sa clé est dans le Trousseau. */ ia: Connexion | null; rappels: { seance: boolean; ressenti: boolean; bilan: boolean };
   /** Ce que l'IA est en train de faire, et la raison du dernier échec. Jamais enregistrés. */
   travail: 'historique' | 'planning' | null; echec: string | null;
 }
 export const PROFIL: Profil = { objectif: 'rythme', distance: '10 km', jours: [1, 3, 6], minutesMax: 50, jourLong: 6, sensation: 'regulier', partCourse: 80, equip: {}, lieu: 'Sans matériel', volume: '20a40', blessures: [] };
 const VIDE: Sante = { repos: [], vfc: [], sommeil: [], poids: [], vo2: [], graisse: [] };
-const INIT: Etat = { pret: false, profil: null, depuis: '', seances: [], courses: [], ressentis: [], sante: VIDE, souvenirs: [], messages: [], bilans: [], portrait: null, plan: null, travail: null, echec: null, santeActive: false, santeLe: null, aNoter: [], archiveLe: null, autres: [], modele: null, rappels: { seance: true, ressenti: true, bilan: true } };
+const INIT: Etat = { pret: false, profil: null, depuis: '', seances: [], courses: [], ressentis: [], sante: VIDE, souvenirs: [], messages: [], bilans: [], portrait: null, plan: null, travail: null, echec: null, santeActive: false, santeLe: null, aNoter: [], archiveLe: null, autres: [], ia: null, rappels: { seance: true, ressenti: true, bilan: true } };
 let etat: Etat = INIT; const abonnes = new Set<() => void>();
 const PASSAGERS = ['pret', 'travail', 'echec'], CLES = Object.keys(INIT).filter(k => !PASSAGERS.includes(k)) as (keyof Etat)[];
 export const aujourdhui = () => cle(new Date());
@@ -28,8 +29,8 @@ export function charger() {
   for (const k of CLES) { try { const v = kv.lire('foulee:' + k); if (v !== null) (e as unknown as Record<string, unknown>)[k] = JSON.parse(v); } catch { /* valeur illisible : on repart de la valeur par défaut */ } }
   // Les premières versions calculaient un planning sans IA : on ne garde que ce qui a été couru.
   if (e.profil && !e.plan) { e.seances = e.seances.filter(s => s.statut !== 'prevue'); e.bilans = e.bilans.filter(b => b.etat !== 'propose'); }
-  // Le coach utilisait Gemini au départ : cette clé ne sert plus.
-  if (e.modele && !e.modele.startsWith('claude')) { e.modele = null; void kv.garderSecret('gemini', null); }
+  // Les premières versions ne connaissaient qu'une IA à la fois : leurs clés ne servent plus.
+  if (kv.lire('foulee:modele') !== null) { kv.effacer('foulee:modele'); ['gemini', 'claude'].forEach(k => void kv.garderSecret(k, null)); }
   e.sante = { ...VIDE, ...e.sante }; e.pret = true; etat = e; abonnes.forEach(f => f());
 }
 export function maj(x: Partial<Etat> | ((e: Etat) => Partial<Etat>)) {
@@ -39,7 +40,7 @@ export function maj(x: Partial<Etat> | ((e: Etat) => Partial<Etat>)) {
 }
 const abonner = (f: () => void) => { abonnes.add(f); return () => { abonnes.delete(f); }; };
 export const useEtat = <T,>(f: (e: Etat) => T): T => { const e = useSyncExternalStore(abonner, lire, lire); return f(e); };
-export async function toutEffacer() { await kv.vider(); await Promise.all(['claude', 'strava'].map(k => kv.garderSecret(k, null))); etat = { ...INIT, pret: true }; abonnes.forEach(f => f()); }
+export async function toutEffacer() { await kv.vider(); await Promise.all(['ia', 'strava'].map(k => kv.garderSecret(k, null))); etat = { ...INIT, pret: true }; abonnes.forEach(f => f()); }
 
 /* ---- Lectures dérivées ---- */
 export const fcMax = (e = etat) => e.profil?.fcMax ?? 180;
