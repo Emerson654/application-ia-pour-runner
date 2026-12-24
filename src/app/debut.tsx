@@ -11,7 +11,7 @@ import { autoriser, disponible, synchroniser } from '@/services/sante';
 import { useConnexion } from '@/services/strava';
 import { Avis, Bouton, Ligne, Liste, Page, T } from '@/ui/base';
 import { lisse } from '@/ui/courbes';
-import { CleGemini } from '@/ui/gemini';
+import { CleClaude } from '@/ui/cle';
 import { Corps, Dispos, Materiel, Objectif, Sensations } from '@/ui/questions';
 import { useC } from '@/ui/theme';
 const PTS = [[0, 40], [50, 34], [100, 36], [150, 26], [200, 20], [250, 14], [300, 8]];
@@ -27,6 +27,6 @@ export default function Debut() {
     <Progres k={k} /><View style={{ gap: 10, marginTop: -8 }}><T v="question" accessibilityRole="header">{QS[k][0]}</T>{!!sous && <T doux>{sous}</T>}</View>
     {k === 5 && <><Liste><Ligne icone="sante" titre="Apple Santé" detail={disponible() ? 'Courses, cœur, sommeil et poids. Mis à jour tout seul.' : 'Disponible sur iPhone seulement.'} droite={e.santeActive ? fait('Relié') : disponible() ? <Bouton genre="haut" titre="Relier" attente={charge} onPress={() => void faire(async () => { await autoriser(); await synchroniser(); })} /> : undefined} /><Ligne icone="chaussure" titre="Strava" detail="Pour voir toutes tes activités ici." droite={strava === null || strava === undefined ? <Bouton genre="haut" titre="Connecter" onPress={() => router.push('/strava')} /> : fait('Connecté')} /><Ligne icone="coach" titre="Historique pour le coach" detail="L’archive de ton compte Strava, pour qu’il lise toutes tes courses." droite={e.archiveLe ? fait('Importé') : <Bouton genre="haut" titre="Ajouter" onPress={() => router.push('/historique')} />} /></Liste>{e.courses.length > 0 && <Avis ton="bien" titre={`${e.courses.length.toLocaleString('fr-FR')} courses trouvées`}>{`La plus ancienne date du ${e.courses[e.courses.length - 1].debut.slice(0, 10).split('-').reverse().join('/')}.`}</Avis>}{!!err && <Avis ton="attention" titre="Lecture impossible">{err}</Avis>}{e.courses.length < 5 && <Avis titre="Le coach ne connaît pas encore ton niveau">Sans tes courses, ta première semaine reste prudente. Il la refait tout seul dès que ton historique arrive.</Avis>}<T v="note" doux>L’archive de Strava met quelques heures à arriver. Tu peux continuer et l’ajouter plus tard, dans Réglages.</T></>}
     {k === 0 && <Objectif p={p} maj={maj} />}{k === 1 && <Dispos p={p} maj={maj} />}{k === 2 && <Sensations p={p} maj={maj} />}{k === 3 && <Materiel p={p} maj={maj} />}{k === 4 && <Corps p={p} maj={maj} />}
-    {k === 6 && <CleGemini />}
+    {k === 6 && <CleClaude />}
   </Page>;
 }

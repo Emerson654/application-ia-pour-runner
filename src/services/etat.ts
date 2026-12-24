@@ -28,6 +28,8 @@ export function charger() {
   for (const k of CLES) { try { const v = kv.lire('foulee:' + k); if (v !== null) (e as unknown as Record<string, unknown>)[k] = JSON.parse(v); } catch { /* valeur illisible : on repart de la valeur par défaut */ } }
   // Les premières versions calculaient un planning sans IA : on ne garde que ce qui a été couru.
   if (e.profil && !e.plan) { e.seances = e.seances.filter(s => s.statut !== 'prevue'); e.bilans = e.bilans.filter(b => b.etat !== 'propose'); }
+  // Le coach utilisait Gemini au départ : cette clé ne sert plus.
+  if (e.modele && !e.modele.startsWith('claude')) { e.modele = null; void kv.garderSecret('gemini', null); }
   e.sante = { ...VIDE, ...e.sante }; e.pret = true; etat = e; abonnes.forEach(f => f());
 }
 export function maj(x: Partial<Etat> | ((e: Etat) => Partial<Etat>)) {
@@ -37,7 +39,7 @@ export function maj(x: Partial<Etat> | ((e: Etat) => Partial<Etat>)) {
 }
 const abonner = (f: () => void) => { abonnes.add(f); return () => { abonnes.delete(f); }; };
 export const useEtat = <T,>(f: (e: Etat) => T): T => { const e = useSyncExternalStore(abonner, lire, lire); return f(e); };
-export async function toutEffacer() { await kv.vider(); await Promise.all(['gemini', 'strava'].map(k => kv.garderSecret(k, null))); etat = { ...INIT, pret: true }; abonnes.forEach(f => f()); }
+export async function toutEffacer() { await kv.vider(); await Promise.all(['claude', 'strava'].map(k => kv.garderSecret(k, null))); etat = { ...INIT, pret: true }; abonnes.forEach(f => f()); }
 
 /* ---- Lectures dérivées ---- */
 export const fcMax = (e = etat) => e.profil?.fcMax ?? 180;

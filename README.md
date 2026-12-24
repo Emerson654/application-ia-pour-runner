@@ -62,13 +62,14 @@ Si l'identifiant `fr.foulee.coachrun` est déjà pris, change `bundleIdentifier`
 2. **Apple Santé** : touche « Relier », puis accepte tout.
 3. **Strava** : touche « Connecter » et suis les trois étapes. Toutes les activités du compte s'affichent dans l'app. On retrouve cette page dans Réglages, partie Sources.
 4. **Historique pour le coach** : touche « Ajouter », l'app ouvre la page où demander l'archive du compte. Ne touche pas à la suppression du compte, sur la même page. Quand l'e-mail arrive, importe le ZIP au même endroit : le coach réécrit alors la semaine tout seul.
-5. **Clé Gemini** : l'IA écrit la première semaine. Sans clé, l'app ne montre aucun planning.
+5. **Clé Claude** : elle se crée sur [Claude Console](https://platform.claude.com/keys/api-keys), avec du crédit (à part de l'abonnement Claude). L'IA écrit alors la première semaine. Sans clé, l'app ne montre aucun planning.
 6. Dans l'app Strava, active « Envoyer vers Santé » pour les prochaines courses.
 
 ## Comment ça marche
 
 | Sujet | Où | Ce que ça fait |
 | --- | --- | --- |
+| Claude | `src/services/claude.ts` | API Messages en direct, Claude Opus 5.5 en effort faible |
 | Coach | `src/services/coach.ts` | L'IA écrit chaque planning, répond, retient, fait le bilan du dimanche et lit les captures |
 | Séances | `src/logique/moteur.ts` | Met en forme ce que l'IA écrit et liste les points qu'elle doit relire |
 | Apple Santé | `src/services/sante.ios.ts` | Courses, cœur, sommeil, poids, VO₂ max |
@@ -80,9 +81,11 @@ Si l'identifiant `fr.foulee.coachrun` est déjà pris, change `bundleIdentifier`
 
 **Ce que dit la personne** vaut pour la suite. « 6:00, c'est trop lent » devient une allure retenue, appliquée aux séances prévues et aux suivantes. Tout se voit et s'annule dans « Ce que le coach retient ». Ses messages des quatre derniers mois accompagnent aussi chaque nouveau planning.
 
+**Tokens.** Effort faible, consignes en cache. L'historique complet n'est envoyé que pour le premier planning (ou quand il s'enrichit) ; ensuite, Claude reçoit son résumé et les douze derniers mois. Si le filtre de sécurité d'Opus 5.5 refuse une demande par erreur, l'API la repasse à un autre modèle Claude (`fallbacks`).
+
 **Dimanche.** Rappel à 18 h. Le bilan se prépare à l'ouverture de l'app, ou avant si iOS laisse tourner la tâche de fond. Sans validation, la semaine proposée s'applique lundi. Sans réseau, l'app le dit et propose de réessayer.
 
-**Strava et l'IA.** Le [règlement de l'API Strava](https://www.strava.com/legal/api_policy) (articles 3.5 et 5.3) interdit de fournir ses données à une IA, directement ou par une base intermédiaire, même pour un usage personnel. La clé sert donc à afficher les activités. Le coach lit les stats Strava par l'archive du compte, par Apple Santé et par les captures d'écran. La voie officielle pour les abonnés (Strava MCP) refuse l'inscription de cette app : au 23 décembre 2026, Strava n'accepte que Claude et Gemini. Un test vérifie cette séparation.
+**Strava et l'IA.** Le [règlement de l'API Strava](https://www.strava.com/legal/api_policy) (articles 3.5 et 5.3) interdit de fournir ses données à une IA, directement ou par une base intermédiaire, même pour un usage personnel. La clé sert donc à afficher les activités. Le coach lit les stats Strava par l'archive du compte, par Apple Santé et par les captures d'écran. La voie officielle pour les abonnés (Strava MCP) est permise avec sa propre IA, mais Strava refuse l'inscription directe de cette app (essai du 23 décembre 2026). Piste à essayer : connecter Strava dans un coffre (« Vault ») de Claude Console, puis passer par Managed Agents. Un test vérifie cette séparation.
 
 **Clés.** Elles sont dans le Trousseau de l'iPhone, jamais dans le code.
 
