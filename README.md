@@ -81,7 +81,7 @@ Si l'identifiant `fr.foulee.coachrun` est déjà pris, change `bundleIdentifier`
 
 **Ce que dit la personne** vaut pour la suite. « 6:00, c'est trop lent » devient une allure retenue, appliquée aux séances prévues et aux suivantes. Tout se voit et s'annule dans « Ce que le coach retient ». Ses messages des quatre derniers mois accompagnent aussi chaque nouveau planning.
 
-**Tokens et vie privée.** L'historique complet n'est envoyé que pour le premier planning (ou quand il s'enrichit) ; ensuite, l'IA reçoit son résumé et les douze derniers mois. Avec OpenRouter, l'app préfère un modèle gratuit dont l'hébergeur ne garde rien (`zdr`), sinon un hébergeur qui n'apprend pas avec les données. Si le modèle gratuit disparaît, elle prend le suivant. Avec Claude : effort faible et consignes en cache.
+**Tokens et vie privée.** L'historique complet n'est envoyé que pour le premier planning (ou quand il s'enrichit) ; ensuite, l'IA reçoit son résumé et les douze derniers mois. Avec OpenRouter, l'app préfère un modèle gratuit dont l'hébergeur ne garde rien (`zdr`), sinon un hébergeur qui n'apprend pas avec les données. Si ce modèle est saturé ou disparaît, elle passe au suivant, gratuit aussi, et refait un tour si besoin. Un interrupteur permet d'accepter aussi les modèles gratuits qui gardent les données : non par défaut. Avec Claude : effort faible et consignes en cache.
 
 **Dimanche.** Rappel à 18 h. Le bilan se prépare à l'ouverture de l'app, ou avant si iOS laisse tourner la tâche de fond. Sans validation, la semaine proposée s'applique lundi. Sans réseau, l'app le dit et propose de réessayer.
 

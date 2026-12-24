@@ -2,11 +2,12 @@
 import { traduire, type Bloc, type Demande, type Protocole, type Reponse, type Tour } from './commun';
 type M = Record<string, unknown>;
 const contenu = (b: Bloc[]): unknown => b.some(x => x.type === 'image') ? b.map(x => x.type === 'image' ? { type: 'image_url', image_url: { url: `data:${(x.source as any).media_type};base64,${(x.source as any).data}` } } : { type: 'text', text: x.text }) : b.map(x => x.text).join('\n\n');
-function messages(d: Demande): M[] {
+function messages(d: Demande, modele: string): M[] {
   // Toutes ne savent pas imposer un format : on l'écrit aussi en clair.
   const out: M[] = [{ role: 'system', content: d.schema ? `${d.systeme}\n\nRéponds uniquement avec un objet JSON valide, sans texte autour, conforme à ce schéma :\n${JSON.stringify(d.schema)}` : d.systeme }];
   const ajouter = (role: string, c: unknown) => { const p = out[out.length - 1]; if (p.role === role && !p.tool_calls && typeof p.content === 'string' && typeof c === 'string') p.content += `\n\n${c}`; else out.push({ role, content: c }); };
-  const tour = (t: Tour) => { if (t.brut) { out.push(t.brut); return; } if (typeof t.content === 'string') return ajouter(t.role, t.content); const r = t.content.filter(b => b.type === 'tool_result'); r.forEach(b => out.push({ role: 'tool', tool_call_id: b.tool_use_id, content: b.content })); const x = t.content.filter(b => b.type !== 'tool_result'); if (x.length) ajouter(t.role, contenu(x)); };
+  // La réflexion d'un modèle ne se transmet pas à un autre.
+  const tour = (t: Tour) => { if (t.brut) { const { reasoning_details, extra_content, ...reste } = t.brut; out.push(t.par && t.par !== modele ? reste : { ...reste, ...(reasoning_details ? { reasoning_details } : {}), ...(extra_content ? { extra_content } : {}) }); return; } if (typeof t.content === 'string') return ajouter(t.role, t.content); const r = t.content.filter(b => b.type === 'tool_result'); r.forEach(b => out.push({ role: 'tool', tool_call_id: b.tool_use_id, content: b.content })); const x = t.content.filter(b => b.type !== 'tool_result'); if (x.length) ajouter(t.role, contenu(x)); };
   d.tours.forEach(tour); return out;
 }
 /** Fusionne les morceaux d'une liste envoyée en continu : même `index`, même élément. */
@@ -16,13 +17,14 @@ export const openai: Protocole = {
   chemin: '/chat/completions',
   entetes: cle => ({ authorization: `Bearer ${cle}` }),
   corps: (d, c) => {
-    const or = c.fournisseur === 'openrouter', effort = c.efforts?.includes(d.soigne ? 'high' : 'low') ? d.soigne ? 'high' : 'low' : undefined;
+    // Un planning mérite un peu plus de réflexion, sans faire attendre dix minutes.
+    const or = c.fournisseur === 'openrouter', effort = (d.soigne ? ['medium', 'low', 'high'] : ['low', 'minimal', 'medium', 'high']).find(x => c.efforts?.includes(x));
     return {
-      model: d.image && c.vision ? c.vision : c.modele, stream: true, [c.fournisseur === 'openai' ? 'max_completion_tokens' : 'max_tokens']: d.max ?? 16000, messages: messages(d),
+      model: c.modele, stream: true, [c.fournisseur === 'openai' ? 'max_completion_tokens' : 'max_tokens']: d.max ?? 16000, messages: messages(d, c.modele),
       ...(d.outils ? { tools: d.outils.map(o => ({ type: 'function', function: { name: o.name, description: o.description, parameters: o.input_schema } })) } : {}),
       ...(d.schema ? { response_format: { type: 'json_schema', json_schema: { name: 'reponse', strict: false, schema: d.schema } } } : {}),
-      // OpenRouter : seulement un hébergeur qui ne garde rien, ou au moins qui n'apprend pas avec les données.
-      ...(or ? { provider: c.prive && !(d.image && c.vision) ? { zdr: true } : { data_collection: 'deny' }, ...(effort && !(d.image && c.vision) ? { reasoning: { effort } } : {}) } : {}),
+      // OpenRouter : un hébergeur qui ne garde rien, ou au moins qui n'apprend pas avec les données, sauf accord de la personne.
+      ...(or && (c.prive || !c.ouvert) ? { provider: c.prive ? { zdr: true } : { data_collection: 'deny' } } : {}), ...(or && effort ? { reasoning: { effort } } : {}),
     };
   },
   assembler() {

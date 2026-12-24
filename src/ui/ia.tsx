@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
 import { useEtat } from '@/services/etat';
-import { activer, changerModele, fournisseur, FOURNISSEURS, listerModeles, reconnaitre, retirer, type Modele } from '@/services/ia';
-import { Avis, Bouton, Lien, Ligne, Liste, Puces, T } from './base';
+import { activer, changerModele, fournisseur, FOURNISSEURS, listerModeles, ouvrir, reconnaitre, retirer, type Modele } from '@/services/ia';
+import { Avis, Bouton, Interrupteur, Lien, Ligne, Liste, Puces, T } from './base';
 import { Champ } from './champ';
 import { Icone } from './icones';
 const NOMS = FOURNISSEURS.map(f => f.nom), parNom = (n: string) => FOURNISSEURS.find(f => f.nom === n)!;
@@ -21,7 +21,7 @@ function IaActive() {
   const ia = useEtat(e => e.ia)!, [l, setL] = useState<Modele[] | null>(null), [q, setQ] = useState(''), [charge, setCharge] = useState(''), [err, setErr] = useState('');
   const faire = async (quoi: string, f: () => Promise<void>) => { setCharge(quoi); setErr(''); try { await f(); } catch (e) { setErr(e instanceof Error ? e.message : 'Réessaie dans un instant.'); } setCharge(''); };
   const vus = l?.filter(m => `${m.id} ${m.nom}`.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 12);
-  return <><Liste><Ligne icone="valide" titre={fournisseur(ia.fournisseur).nom} detail={ia.modele} droite={<Lien titre="Retirer" onPress={() => void retirer()} />} />{!l && <Ligne icone="echange" titre="Changer de modèle" detail={charge ? 'Je lis la liste…' : 'Tous ceux que ta clé permet'} onPress={() => void faire('liste', async () => setL(await listerModeles()))} />}</Liste>
-    {ia.prive && <T v="detail" doux>Ce modèle passe par un hébergeur qui ne garde pas tes données.</T>}{!!err && <Avis ton="attention" titre="Ce modèle ne convient pas">{err}</Avis>}
+  return <><Liste><Ligne icone="valide" titre={fournisseur(ia.fournisseur).nom} detail={ia.modele} droite={<Lien titre="Retirer" onPress={() => void retirer()} />} />{!l && <Ligne icone="echange" titre="Changer de modèle" detail={charge ? 'Je lis la liste…' : 'Tous ceux que ta clé permet'} onPress={() => void faire('liste', async () => setL(await listerModeles()))} />}{!!ia.secours && <Ligne titre="Accepter plus de modèles gratuits" detail="Moins d’attente, mais certains peuvent garder tes données ou apprendre avec" droite={<Interrupteur label="Accepter plus de modèles gratuits" actif={!!ia.ouvert} onChange={ouvrir} />} />}</Liste>
+    {!!ia.secours && <T v="detail" doux>{`${ia.prive ? 'Ce modèle passe par un hébergeur qui ne garde pas tes données. ' : ''}S’il est saturé, j’en prends un autre, gratuit aussi.`}</T>}{!!err && <Avis ton="attention" titre="Ce modèle ne convient pas">{err}</Avis>}
     {vus && <><Champ label="Chercher un modèle" value={q} onChangeText={setQ} placeholder="glm, claude, gpt…" /><Liste>{vus.map(m => <Ligne key={m.id} titre={m.nom} detail={[charge === m.id ? 'Je le teste…' : '', m.gratuit ? 'Gratuit' : '', m.prive ? 'ne garde pas tes données' : '', m.image ? 'lit les images' : ''].filter(Boolean).join(', ') || m.id} droite={m.id === ia.modele ? <Icone nom="valide" taille={20} /> : undefined} onPress={() => { if (!charge) void faire(m.id, async () => { await changerModele(l!, m.id); setL(null); }); }} />)}</Liste></>}</>;
 }
