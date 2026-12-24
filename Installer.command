@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Double-clique sur ce fichier pour installer Foulée sur les iPhone branchés au Mac.
+# Double-clique sur ce fichier pour installer Foulée sur les iPhone branchés, ou visibles en Wi-Fi dans le Finder.
 cd "$(dirname "$0")" || exit 1
 export LANG=en_US.UTF-8
 APP=build/Build/Products/Release-iphoneos/Foulee.app
@@ -21,6 +21,7 @@ if [ -z "$FOULEE_A_JOUR" ] && [ -d .git ]; then
   else echo "Mise à jour impossible (pas d’accès à GitHub) : j’installe la version déjà présente."; echo; fi
 fi
 echo "1. Branche l’iPhone au Mac, déverrouille-le et garde-le déverrouillé."
+echo "   (Sans câble : dans le Finder, coche une fois « Afficher cet iPhone lorsqu’il est connecté au Wi-Fi ».)"
 echo "2. S’il le demande, touche « Se fier »."
 echo "3. Mode développeur activé : Réglages › Confidentialité et sécurité › Mode développeur."
 echo; echo "Un nouvel iPhone sera ajouté à ton compte développeur Apple."; echo "Appuie sur Entrée quand c’est prêt."; read -r
@@ -46,7 +47,7 @@ LISTE=$(node outils/iphone.cjs lister 2>build/etape.log)
 fabriquer() { local d="$1"; shift; xcodebuild -quiet -workspace ios/Foulee.xcworkspace -scheme Foulee -configuration Release -destination "$d" -derivedDataPath build -allowProvisioningUpdates "$@" DEVELOPMENT_TEAM="$EQUIPE" build > build/etape.log 2>&1 < /dev/null; }
 # Oublie l'autorisation en cache pour qu'Xcode en redemande une avec le nouvel iPhone.
 oublier() { local u; [ -f "$PROFIL" ] && u=$(grep -a -A1 "<key>UUID</key>" "$PROFIL" | grep -oE "[0-9a-f]{8}-[0-9a-f-]{27}") && rm -f "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/$u.mobileprovision"; rm -f "$PROFIL"; }
-VERSION="$(git rev-parse HEAD 2>/dev/null)$(git status --porcelain -- src app.json package-lock.json 2>/dev/null | shasum)"
+VERSION="$(git rev-parse HEAD:src HEAD:assets HEAD:app.json HEAD:package-lock.json 2>/dev/null | shasum)$(git status --porcelain -- src app.json package-lock.json 2>/dev/null | shasum)"
 
 # Construit et signe. Affiche la cause en clair si ça échoue.
 construire() {
@@ -58,7 +59,7 @@ construire() {
 }
 installer() {
   local UDID="$1" NOM="$2" IOS="$3" REP
-  echo; echo "→ $NOM (iOS $IOS)"
+  echo; echo "→ $NOM (iOS $IOS, $4)"
   if ! autorise "$UDID"; then
     echo "   J’ajoute cet iPhone à ton compte Apple…"
     fabriquer "id=$UDID" -destination-timeout 15 -allowProvisioningDeviceRegistration

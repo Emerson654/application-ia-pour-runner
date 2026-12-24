@@ -6,7 +6,7 @@ App iPhone de coaching de course à pied, faite pour une seule personne. Pas de 
 
 ## Installer sur l'iPhone, avec un Mac
 
-Branche l'iPhone, puis **double-clique sur `Installer.command`**. Il fabrique l'app, la signe et l'installe. Il récupère d'abord la dernière version sur GitHub : relance-le pour chaque mise à jour, les données de l'app restent.
+Branche l'iPhone, puis **double-clique sur `Installer.command`**. Pour s'en passer ensuite : iPhone branché, coche « Afficher cet iPhone lorsqu'il est connecté au Wi-Fi » dans le Finder. Il fabrique l'app, la signe et l'installe. Il récupère d'abord la dernière version sur GitHub : relance-le pour chaque mise à jour, les données de l'app restent.
 
 Il faut Xcode, Node.js 22, CocoaPods et un compte Apple Developer payant connecté dans Xcode. Si l'iPhone est plus récent que Xcode, le script ouvre une fois la page d'Apple où l'ajouter, avec son numéro déjà copié.
 

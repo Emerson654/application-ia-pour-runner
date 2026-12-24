@@ -1,7 +1,7 @@
 /*
- * Installe l'app sur un iPhone branché, comme le fait le Finder : sans passer par les outils d'Xcode,
+ * Installe l'app sur un iPhone, par câble ou en Wi-Fi, comme le fait le Finder : sans passer par les outils d'Xcode,
  * donc aussi sur un iPhone plus récent que lui. Réutilise le protocole déjà fourni par @expo/cli.
- *   node outils/iphone.cjs lister                -> udid|nom|version, un par ligne
+ *   node outils/iphone.cjs lister                -> udid|nom|version|liaison, un par ligne
  *   node outils/iphone.cjs installer <udid> <app>
  */
 const path = require('path'), expo = path.dirname(require.resolve('expo/package.json', { paths: [path.join(__dirname, '..')] }));
@@ -9,8 +9,10 @@ const base = path.join(path.dirname(require.resolve('@expo/cli/package.json', { 
 const { UsbmuxdClient } = require(base + '/client/UsbmuxdClient'), { LockdowndClient } = require(base + '/client/LockdowndClient'), { ClientManager } = require(base + '/ClientManager');
 const ID = 'fr.foulee.coachrun';
 async function lister() {
-  const c = new UsbmuxdClient(UsbmuxdClient.connectUsbmuxdSocket()), l = (await c.getDevices()).filter(d => d.Properties.ConnectionType === 'USB'); c.socket.end();
-  for (const d of l) { const s = await new UsbmuxdClient(UsbmuxdClient.connectUsbmuxdSocket()).connect(d, 62078), v = await new LockdowndClient(s).getAllValues(); s.end(); if (/iPhone/.test(v.DeviceClass ?? v.ProductType ?? v.ProductName ?? '')) console.log([d.Properties.SerialNumber, String(v.DeviceName ?? 'iPhone').replace(/\|/g, ' '), v.ProductVersion ?? '?'].join('|')); }
+  const c = new UsbmuxdClient(UsbmuxdClient.connectUsbmuxdSocket()), tous = await c.getDevices(); c.socket.end();
+  // Le même iPhone peut apparaître deux fois : le câble passe avant le Wi-Fi.
+  const l = tous.filter(d => d.Properties.ConnectionType === 'USB' || !tous.some(x => x.Properties.ConnectionType === 'USB' && x.Properties.SerialNumber === d.Properties.SerialNumber));
+  for (const d of l) try { const s = await new UsbmuxdClient(UsbmuxdClient.connectUsbmuxdSocket()).connect(d, 62078), v = await new LockdowndClient(s).getAllValues(); s.end(); if (/iPhone/.test(v.DeviceClass ?? v.ProductType ?? v.ProductName ?? '')) console.log([d.Properties.SerialNumber, String(v.DeviceName ?? 'iPhone').replace(/\|/g, ' '), v.ProductVersion ?? '?', d.Properties.ConnectionType === 'USB' ? 'câble' : 'Wi-Fi'].join('|')); } catch (e) { console.error('ERREUR ' + (e?.message ?? e)); }
 }
 async function installer(udid, app) {
   const m = await ClientManager.create(udid);
